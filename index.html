@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>QR Attendance System</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background:#eef2f3;
+            display:flex; flex-direction:column; align-items:center;
+            padding:20px;
+        }
+        h1 { color:#333; }
+        form {
+            background:white; padding:25px; border-radius:15px;
+            box-shadow:0 0 10px rgba(0,0,0,0.1); margin-bottom:30px;
+        }
+        input { padding:10px; margin:10px; width:220px;
+                border-radius:8px; border:1px solid #ccc; }
+        button { padding:10px 20px; background:#4CAF50; color:white;
+                 border:none; border-radius:8px; cursor:pointer; }
+        button:hover { background:#45a049; }
+        img { margin-top:25px; width:200px; border:2px solid #ddd;
+              border-radius:8px; }
+
+        table {
+            width:100%;
+            max-width:800px;
+            border-collapse:collapse;
+            margin-top:20px;
+        }
+        th, td {
+            border:1px solid #ccc;
+            padding:10px;
+            text-align:center;
+        }
+        th { background:#4CAF50; color:white; }
+        tr:nth-child(even) { background:#f2f2f2; }
+        a { color:#007BFF; text-decoration:none; }
+        a:hover { text-decoration:underline; }
+    </style>
+    <script>
+        function getLocation() {
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(
+                    (position) => {
+                        document.getElementById("latitude").value = position.coords.latitude;
+                        document.getElementById("longitude").value = position.coords.longitude;
+                    },
+                    () => { console.log("⚠️ Location permission denied."); }
+                );
+            } else { console.log("Geolocation not supported."); }
+        }
+        window.onload = getLocation;
+    </script>
+</head>
+<body>
+    <h1>📋 QR Attendance System</h1>
+
+    <form action="/mark" method="post">
+        <input type="text" name="name" placeholder="Enter Your Name" required><br>
+        <input type="text" name="roll" placeholder="Enter Roll No" required><br>
+        <input type="hidden" name="latitude" id="latitude">
+        <input type="hidden" name="longitude" id="longitude">
+        <button type="submit">Mark Attendance</button>
+    </form>
+
+    <h3>Scan this QR code to open on your phone 📱</h3>
+    <img src="{{ url_for('static', filename='qr_code.png') }}" alt="QR Code">
+
+    {% if records %}
+    <h2>📊 Attendance Records</h2>
+    <table>
+        <tr>
+            <th>Name</th>
+            <th>Roll No</th>
+            <th>Date</th>
+            <th>Time</th>
+            <th>Map</th>
+        </tr>
+        {% for row in records %}
+        <tr>
+            <td>{{ row['Name'] }}</td>
+            <td>{{ row['Roll No'] }}</td>
+            <td>{{ row['Date'] }}</td>
+            <td>{{ row['Time'] }}</td>
+            
+            <td><a href="{{ row['MapLink'] }}" target="_blank">View on Map</a></td>
+        </tr>
+        {% endfor %}
+    </table>
+    {% endif %}
+</body>
+</html>
